@@ -10,7 +10,7 @@ allowed-tools: [Read, Write]
 # Autoagent (Overseer)
 
 The overseer grades the last 24h: calls made, calls skipped, rule breaks, and
-recurring mistakes. It uses the SI brain set by LLM_MAIN / LLM_FALLBACK when one is on.
+recurring mistakes. It uses the agent brain set by LLM_MAIN / LLM_FALLBACK when one is on.
 
 ## What To Do With A Report
 1. Read the grade and the top findings.

@@ -17,13 +17,13 @@ Overview of what `bots/perps.py` depends on (one large file, run with `asyncio` 
 | Module | Used for | Its deps |
 |---|---|---|
 | `feed_hook.py` (bots/) | Flow reader: fixed file list, neutral field names, last-good cache | httpx; env FLOW_* |
-| `feeds/` (bots/) | `feed_router` (Flow-first router + failover), `odds_fetcher` (Kalshi, Polymarket), `news_fetcher` (Google News RSS), `_brain` (optional SI tagging), `_common` | httpx / stdlib; env FEED_*, NEWS_*, POLY_*, KALSHI_* |
+| `feeds/` (bots/) | `feed_router` (Flow-first router + failover), `odds_fetcher` (Kalshi, Polymarket), `news_fetcher` (Google News RSS), `_brain` (optional agent tagging), `_common` | httpx / stdlib; env FEED_*, NEWS_*, POLY_*, KALSHI_* |
 | `perps_setup.py` (bots/) | first-run setup wizard; writes `bots/.env` (backup, keeps unknown keys), `bot_logs/setup_wizard.json`, the new-positions and entry-alerts switches in tuner saved defaults | rich |
 | `perps_ui.py` (bots/) | console, hosted by the engine; fault-isolated | rich, Pillow (logo) |
 | `agent_ack.py` (sub-bots/) | ack protocol for the agent's relay files | stdlib (msvcrt/fcntl locks) |
 | `_self_description.py` (sub-bots/) | self-description JSON, patch detection | stdlib |
 | `learnings_writer.py` (sub-bots/) | the one safe LEARNINGS.md writer (Section 8, file lock, atomic); also a sub-bot that keeps the file healthy and drains `json_relay/learnings/` | stdlib |
-| `_si_gate.py` (sub-bots/) | `LLM_MAIN` / `LLM_FALLBACK` order for the sub-bots' SI calls | stdlib |
+| `_si_gate.py` (sub-bots/) | `LLM_MAIN` / `LLM_FALLBACK` order for the sub-bots' model calls | stdlib |
 | `packet_analyzers/` (sub-bots/) | per-packet edge analyzer (pure; reads no files) | stdlib |
 
 **Sub-bots started by `perps.py`** (child processes, `bot_logs/<name>.console.log`):
@@ -66,7 +66,7 @@ Solana RPC (your `RPC_URL`; public mainnet as warden fallback), Jupiter (Perps p
 | **sub-bots** (warden, overseer, code tuner, owner commands) | both | the engine trades the same; no alerts/reports from that sub-bot | `PERPS_COMPONENTS`, `OWNER_COMMANDS` |
 | **Flow feed** | reads | packets carry the last good pull flagged stale, or no flow lane | `FEED_CADENCE` (manual by default) |
 | **Kalshi / Polymarket / news** | reads | that lane is marked missing | none |
-| **Grok / Ollama SI brain** | calls | summaries blank, directives need exact form | `LLM_MAIN`, `LLM_FALLBACK` |
+| **Grok / Ollama agent brain** | calls | summaries blank, directives need exact form | `LLM_MAIN`, `LLM_FALLBACK` |
 | **Telegram** | writes | silent if token is empty | effectively env-gated |
 
 ## 7. Money logic

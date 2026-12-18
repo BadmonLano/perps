@@ -2,7 +2,7 @@
 
 First public release.
 
-- Jupiter Perps on SOL, BTC and ETH. Your SI agent calls the shots within your rules; the bot executes and guards.
+- Jupiter Perps on SOL, BTC and ETH. Your agent calls the shots within your rules; the bot executes and guards.
 - **Paper mode first** (`PERPS_DRY_RUN=true`, the default): simulated fills at the oracle price, a separate paper book and P/L, full stop/TP protection, and nothing ever signed or sent. No wallet needed. Toggle in the console (Settings) or `bots/.env`.
 - Bring your own wallet, RPC and agent. Setup wizard writes `bots/.env` (values never shown).
 - Bot-side stop, take-profit, trail and exit-floor alerts, plus liquidation watch. The bot never auto-closes.

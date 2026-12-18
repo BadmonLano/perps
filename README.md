@@ -4,11 +4,11 @@
 
 *Long it, short it, let the agent manage it.*
 
-Perps is a Solana perpetuals trading system for Jupiter Perps (SOL, BTC, ETH) that an **SI agent runs on behalf of a human owner**. The bot reads prices, funding, open interest, the wallet and three outside feed lanes, and writes one "packet" per chain to an inbox. The agent reads those packets, decides with the help of the skills in `skills/`, and answers with a signal file. The bot checks the hard gates and executes, or declines with a reason. It never opens a trade on its own. The owner sets the wallet, sizes and personal rules once and gets notified about what happens.
+Perps is a Solana perpetuals trading system for Jupiter Perps (SOL, BTC, ETH) that an **agent runs on behalf of a human owner**. The bot reads prices, funding, open interest, the wallet and three outside feed lanes, and writes one "packet" per chain to an inbox. The agent reads those packets, decides with the help of the skills in `skills/`, and answers with a signal file. The bot checks the hard gates and executes, or declines with a reason. It never opens a trade on its own. The owner sets the wallet, sizes and personal rules once and gets notified about what happens.
 
 **Venue:** Jupiter Perps on Solana is the only venue. Markets: SOL-PERP, BTC-PERP, ETH-PERP.
 
-**Who it's for:** people who already run an SI agent that can read files, run Python and keep a loop going (an always-on hosted agent, or a local agent on your PC), and who understand leveraged perpetuals and their risks.
+**Who it's for:** people who already run an agent that can read files, run Python and keep a loop going (an always-on hosted agent, or a local agent on your PC), and who understand leveraged perpetuals and their risks.
 
 > [!WARNING]
 > **Paper by default; real money with leverage once you switch it live. Read this before you go live.**
@@ -30,7 +30,7 @@ Perps is a **loop meant to run continuously**: the bot runs 24/7 on its cadence 
 
 ## Works with
 
-Perps can be run by Grok Bot, Muse, or an agent from any of the larger SI companies: any SI agent that can read and write files and run Python works. No official partnership or endorsement is implied.
+Perps can be run by Grok Bot, Muse, or any other agent that can read and write files and run Python. No official partnership or endorsement is implied.
 
 ## Contents
 
@@ -55,7 +55,7 @@ Perps can be run by Grok Bot, Muse, or an agent from any of the larger SI compan
 
 ## Glossary
 
-- **SI agent:** your AI agent (hosted or local) that reads packets, decides and writes signals. The bot never decides.
+- **Agent:** hosted or local, reads packets, decides and writes signals. The bot never decides.
 - **Packet:** a JSON snapshot the bot writes to `inbox/` per chain (price, funding, open interest, your position, feeds) for the agent to read.
 - **Signal:** the agent's answer, a JSON file in `json_relay/` (open, add, update_params, close). See [Signals](#signals-what-the-agent-writes).
 - **json_relay/:** the hand-off folder for signals, feed requests and bot-to-bot files.
@@ -74,12 +74,12 @@ Perps can be run by Grok Bot, Muse, or an agent from any of the larger SI compan
 - **Per-check tuning:** on every position check the agent can move TP, SL, trail and exit floor with `update_params`; every change is logged.
 - **Exit floor and liquidation watch:** alerts before liquidation; the bot never auto-closes.
 - **Feeds:** Flow public data, live Kalshi and Polymarket odds, and news, each labelled with source, age and stale flag.
-- **Autopsies:** closed and missed trades, with lessons written to `bot_logs/` and `learnings/`. Each losing close also gets its own "what went wrong" review (SI brain, or rules offline): verdict, root cause, one lesson, delivered to the agent's inbox. Param changes are only ever proposed (`AUTOPSY_ON`, `AUTOPSY_SI_ENABLED`, `AUTOPSY_SI_MAX_PER_DAY`).
+- **Autopsies:** closed and missed trades, with lessons written to `bot_logs/` and `learnings/`. Each losing close also gets its own "what went wrong" review (agent brain, or rules offline): verdict, root cause, one lesson, delivered to the agent's inbox. Param changes are only ever proposed (`AUTOPSY_ON`, `AUTOPSY_SI_ENABLED`, `AUTOPSY_SI_MAX_PER_DAY`).
 - **Owner Commands (optional, off by default):** `/roast`, `/recap`, `/autopsy [market|last]`, `/manage`, `/leave` by Telegram through a separate command bot or by dropping a file in `owner_commands/` (SETUP.md section 6.5).
 - **Owner positions:** a position the bot did not open is asked about before it is managed.
 - **First-Run Setup Wizard:** `python bots/perps.py` opens it when `bots/.env` is missing or incomplete: wallet key (hidden input), RPC, brain main/fallback, Grok and Ollama, Telegram, owner commands, feed cadence and Flow URL, and the Allow New Positions / Entry Alerts switches. It shows Set/Missing, never values, backs up any existing `.env` and keeps keys it does not know. `python bots/perps.py --setup` re-runs it.
 - **Console:** live dashboard, logs, settings, skills, owner commands and brain setup.
-- **Optional SI brain:** Grok or local Ollama for summaries; trading works the same with it off.
+- **Optional agent brain:** Grok or local Ollama for summaries; trading works the same with it off.
 
 ## Paper quick start (no wallet, no keys)
 
@@ -105,7 +105,7 @@ python bots/perps.py
 - The live book (`perp_positions.json`, `perp_pnl.json`) and any real wallet positions are never touched. Owner-position scanning is off.
 - Partial reduces via `adjust` are not simulated; use `close_pct`.
 
-Run at least one full trade with your SI in paper mode. To go live, set `PERPS_DRY_RUN=false` (console: Settings, or edit `bots/.env`), add your burner wallet key and RPC, and restart Perps.
+Run at least one full trade with your agent in paper mode. To go live, set `PERPS_DRY_RUN=false` (console: Settings, or edit `bots/.env`), add your burner wallet key and RPC, and restart Perps.
 
 ## Signals (what the agent writes)
 
@@ -166,7 +166,7 @@ All settings live in `bots/.env` (copy `bots/.env.example`, or run the setup wiz
 
 | Optional | What for |
 |---|---|
-| A Grok key from console.x.ai (`GROK_API_KEY`) or local Ollama | the SI brain (summaries, plain-language directives) |
+| A Grok key from console.x.ai (`GROK_API_KEY`) or local Ollama | the agent brain (summaries, plain-language directives) |
 | **Telegram** bot (`TELEGRAM_TOKEN`, `TELEGRAM_CHAT_ID`) | alerts |
 | A separate Telegram command bot (`OWNER_COMMANDS_TG_TOKEN`) | owner commands in telegram mode |
 | A Jupiter API key from developers.jup.ag (`JUPITER_API_KEY`) | higher rate limit on the Jupiter swap API used to fund shorts; keyless works at a low rate |
@@ -203,7 +203,7 @@ Full walkthrough: **[SETUP.md](SETUP.md)**. Skills and how an agent should load 
 Perps ships as a plugin: 9 agent skills (perps-boss, pnl-tracker, forensics and the sub-skills) plus this repo's bots. The manifest is in `.cursor-plugin/plugin.json` (Cursor) and `.grok-plugin/plugin.json` (Grok Bot); both list the same skills.
 
 - **Cursor:** once listed, open **Customize** in the sidebar, find **perps**, then **Install**. To try it before then, clone this repo into `~/.cursor/plugins/local/perps`, run **Developer: Reload Window**, and check under **Customize** that the skills show up.
-- **Grok Bot or any other SI agent:** clone the repo and point your agent at `SETUP.md`. It loads the skills from `skills/` and sets up the loops in `automations/`.
+- **Grok Bot or any other agent:** clone the repo and point your agent at `SETUP.md`. It loads the skills from `skills/` and sets up the loops in `automations/`.
 
 The skills tell your agent how to run the bot. The bot itself still runs on your machine: follow [Quick start](#quick-start), stay in paper mode (`PERPS_DRY_RUN=true`) until the acks look right, then go live with the smallest collateral you're OK losing.
 
@@ -253,7 +253,7 @@ Every packet carries three outside lanes (plus `macro_prints`, the released CPI 
 
 ## Models
 
-You pick one main brain and one fallback (`LLM_MAIN`, `LLM_FALLBACK`: `grok` | `ollama` | `off`; default Grok, then local Ollama). The engine and every sub-bot follow the same pair; `off` on both means no SI calls at all, and trading works the same. See [SETUP.md, section 5](SETUP.md#5-models).
+You pick one main brain and one fallback (`LLM_MAIN`, `LLM_FALLBACK`: `grok` | `ollama` | `off`; default Grok, then local Ollama). The engine and every sub-bot follow the same pair; `off` on both means no model calls at all, and trading works the same. See [SETUP.md, section 5](SETUP.md#5-models).
 
 ## Tests
 
@@ -270,10 +270,10 @@ None of these touch the wallet; all run offline.
 
 ## Tips
 
-- **Do at least one trade with your SI start to finish.** Open, manage, close, then read the lesson `learnings_writer` logs in `learnings/LEARNINGS.md`. Trading alongside your SI is the fastest way it learns, it helps you both find new strategies, and it keeps the system evolving with a market that never stops changing.
+- **Do at least one trade with your agent start to finish.** Open, manage, close, then read the lesson `learnings_writer` logs in `learnings/LEARNINGS.md`. Trading alongside your agent is the fastest way it learns, it helps you both find new strategies, and it keeps the system evolving with a market that never stops changing.
 - **It doesn't have to run 24/7.** Trading sessions are fine: turn it on when you want to trade, off when you're done.
 - **Start small, on a burner.** Small collateral and a lower leverage cap (`PERP_MAX_LEVERAGE`) until you trust the setup, from a fresh burner wallet that holds only what you can lose.
-- **Keep the Telegram chat private.** Alerts and owner commands go to `TELEGRAM_CHAT_ID`; use a private chat only you (and your SI) can read.
+- **Keep the Telegram chat private.** Alerts and owner commands go to `TELEGRAM_CHAT_ID`; use a private chat only you (and your agent) can read.
 - **Read the acks and declines.** Every signal is answered in `bot_logs/perp_signal_acks/acks.jsonl` (`filled` with a tx, `processed`, or `declined`/`failed` with a reason). Fix the reason, don't resend with tweaked numbers.
 - **Don't be afraid to build something better.** If you figure out how to make it twice as good, build it simple. That's the fastest way to keep up with an ever-changing market. Contributions welcome.
 

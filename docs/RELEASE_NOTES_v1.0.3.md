@@ -1,6 +1,6 @@
 # Perps v1.0.3
 
-Profit % made honest across leverage, plus numbers-first open guidance for the SI. Paper stays the default; the 20x leverage cap and every other default are unchanged except the trail scaling below.
+Profit % made honest across leverage, plus numbers-first open guidance for the agent. Paper stays the default; the 20x leverage cap and every other default are unchanged except the trail scaling below.
 
 ## Units, shown everywhere
 - `tp_pct` / `sl_pct` are **% of price move from entry**. P/L and the trail are **% of margin (collateral)**.
@@ -28,7 +28,7 @@ At open the bot warns (never blocks) when the SL sits past 60% of the way from e
 
 ## Docs and skills
 - perps-boss SKILL.md: unit lines and a 5x / 20x / 50x table, the signal example now fits the 20x cap (0.5 SOL at 20x, `tp_pct 2`, `sl_pct 1`), trail units and scaling.
-- New perps-boss section "Deciding Whether To Open": the SI may use outside resources to finalize an open, leaning on raw numbers (price, funding, OI, volume, liquidation levels, flows) over headlines or narrative.
+- New perps-boss section "Deciding Whether To Open": the agent may use outside resources to finalize an open, leaning on raw numbers (price, funding, OI, volume, liquidation levels, flows) over headlines or narrative.
 - README examples labelled as price %; `.env.example` and the console Settings screen document the new knobs.
 
 ## Tests

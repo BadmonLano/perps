@@ -231,7 +231,7 @@ headlines. Use it to check whether a loud headline is backed by the print.
 - `flow`: Flow's FRED fields when present (`core_cpi`, `cpi_chg_3m`, `cpi_accelerating`,
   `fed_funds_rate`, `unemployment`, `oil`, `oil_chg`).
 - `source` (`flow+bls` / `flow+fred` / `bls` / `fred` / `flow` / `none`), `age_min`, `stale`, `new_print_today`, `errors`.
-- `read`: an optional one-line SI-brain read made from these numbers only (blank when the brain is off).
+- `read`: an optional one-line agent-brain read made from these numbers only (blank when the brain is off).
 
 How to use it:
 1. On a macro headline (CPI, "inflation surges"), read the numbers before reacting to the words.
@@ -261,7 +261,7 @@ series if BLS refuses; at most daily, plus release-morning re-checks, capped wel
 After a losing close (default `AUTOPSY_ON=loss`; `all` adds wins, `off` stops it) the bot reviews that ONE trade
 and drops `perps_bot - trade_autopsy_<CHAIN>_<ts>.json` in your inbox: `verdict` (<=25 words), `root_cause`
 (thesis_wrong, entered_early, entered_late, oversized, stop_too_tight, stop_too_wide, ignored_flip, news_shock, macro_shock, gave_back_profit, fees, noise_within_plan, worked_as_planned), `evidence` (up to 3 cited facts), `lesson`, optional `proposal`, `confidence`, `source`
-(`grok:<model>` / `local:<model>` = SI brain, `rules` = the offline check; `si_note` says why rules were used).
+(`grok:<model>` / `local:<model>` = agent brain, `rules` = the offline check; `si_note` says why rules were used).
 Inputs: the position (entry/exit, size, TP/SL/trail, the `events` list of tp_reached / sl_near / sl_hit /
 trail_active / trail_hit / liq_warn / floor_breach / flip alerts), your entry reason and conviction, the chain
 packet you saw at entry (`entry_packet`), param changes during the hold, macro_prints, news lean at exit, fees.
@@ -275,14 +275,14 @@ How to read it:
 3. **Apply what is yours**: entry timing, size inside your caps, acting on flips and alerts.
 4. **Never change params silently**: a `proposal` (or any lesson that implies a tuner / param change) goes to the
    owner with the evidence (owner_inbox/ via owner-ping); apply it only after the owner agrees, through the normal directive.
-The bot changed nothing. Cost guard: at most `AUTOPSY_SI_MAX_PER_DAY` (6) SI calls a day, then rules.
+The bot changed nothing. Cost guard: at most `AUTOPSY_SI_MAX_PER_DAY` (6) model calls a day, then rules.
 
 ## Hard Gates (never argue with these)
 Leverage outside 10x to the cap, missing collateral (with no leverage either), or no live price
 blocks the trade. Report the block, do not retry with tweaked numbers.
 
 ## Directives (perp_meeting.json)
-With an SI brain on, plain language works. With the brain off (LLM_MAIN and LLM_FALLBACK
+With an agent brain on, plain language works. With the brain off (LLM_MAIN and LLM_FALLBACK
 `off`, or none reachable) use exact form: `set PARAM VALUE`, `default PARAM VALUE`,
 `reset PARAM` (join several with `;`), or JSON `{"translated_to": [{"param": ..., "action": "set", "new": ...}]}`.
 Anything else comes back as a clarification asking for exact form. Packets still carry

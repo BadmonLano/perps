@@ -15,7 +15,7 @@ allowed-tools: [Read, Write]
 - `bot_logs/perp_decision_snapshots.jsonl`: what the packet showed at decision time.
 - `bot_logs/missed_perp_autopsy.json`: setups that were declined or skipped.
 - `bot_logs/perp_autopsy_lessons.json`: lessons the bot already gated by sample size.
-- `bot_logs/perp_trade_autopsies.jsonl`: one SI / rules review per closed trade (verdict, root_cause, lesson, proposal).
+- `bot_logs/perp_trade_autopsies.jsonl`: one agent / rules review per closed trade (verdict, root_cause, lesson, proposal).
 
 ## Method
 1. State the trade plainly: market, side, collateral, leverage, notional, entry, exit, net %.

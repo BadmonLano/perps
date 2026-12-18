@@ -32,7 +32,7 @@ Have these ready before the first start. Every key goes in `bots/.env` (copy `bo
 
 - **A computer that stays on:** Windows, macOS or Linux. If it sleeps, trading pauses.
 - **Python 3.12+** and **git**.
-- **An SI agent** that can read files, run Python and keep a loop going (hosted or local; section 2).
+- **An agent** that can read files, run Python and keep a loop going (hosted or local; section 2).
 - **A new burner Solana wallet** (`PRIVATE_KEY`, base58) funded only with SOL you can lose. Make it fresh in any Solana wallet app and export the private key. Never use a main wallet.
 - **A Solana RPC** (`RPC_URL`): sign up at helius.dev, or use any Solana RPC provider. `HELIUS_API_KEY` is optional (the warden's enhanced APIs).
 - **Optional brain:** a Grok key from console.x.ai, and/or Ollama (ollama.com) running locally for free. With neither, trading works the same (section 5).
@@ -164,9 +164,9 @@ After the autonomy question, walk the owner through `bots/.env.example`: wallet,
 
 ## 5. Models
 
-The SI brain is optional. It writes summaries (flip digest, fused position brief, loss patterns), reads plain-language directives, and runs the overseer and the warden's checks. The packets and trading never depend on it.
+The agent brain is optional. It writes summaries (flip digest, fused position brief, loss patterns), reads plain-language directives, and runs the overseer and the warden's checks. The packets and trading never depend on it.
 
-**Pick one main brain and one fallback.** `LLM_MAIN` = `grok` | `ollama` | `off` (default `grok`), `LLM_FALLBACK` = the same list (default `ollama`). The engine and every sub-bot follow this pair. With both `off`, or with no Grok key and no Ollama running, no SI call is made: summaries stay blank and directives need exact form (`set PARAM VALUE`, `default PARAM VALUE`, `reset PARAM`, several joined with `;`, or JSON `{"translated_to": [{"param": "...", "action": "set", "new": ...}]}`).
+**Pick one main brain and one fallback.** `LLM_MAIN` = `grok` | `ollama` | `off` (default `grok`), `LLM_FALLBACK` = the same list (default `ollama`). The engine and every sub-bot follow this pair. With both `off`, or with no Grok key and no Ollama running, no model call is made: summaries stay blank and directives need exact form (`set PARAM VALUE`, `default PARAM VALUE`, `reset PARAM`, several joined with `;`, or JSON `{"translated_to": [{"param": "...", "action": "set", "new": ...}]}`).
 
 - **Grok:** set `GROK_API_KEY` (or `XAI_API_KEY`) and `GROK_TEXT_MODEL` (`auto` = the built-in newest-first list; or pin one, e.g. `grok-4.7`). The overseer can be pinned separately with `OVERSEER_GROK_MODEL`.
 - **Local Ollama:** install Ollama, `ollama pull qwen3:14b-q4_K_M`, then set `OLLAMA_MODEL` (default `qwen3:14b-q4_K_M`) and `OLLAMA_URL` (default `http://localhost:11434`). The code tuner reads `OLLAMA_HOST` (default `http://127.0.0.1:11434`); set it too if Ollama runs elsewhere.
@@ -193,7 +193,7 @@ Owner alerts (fills, exits, declines, liquidation warnings, warden alerts, overs
 | `/manage <market>` or `/leave <market>` | Answer an owner-position question (section 6.6) |
 | Plain text | "roast me", "recap please", "autopsy sol": commands are case-insensitive |
 
-`/roast` and `/recap` make one SI call each and share a cooldown (`OWNER_ROAST_COOLDOWN_S`, default 900 s). `/autopsy` reads `bot_logs/perp_episodes.jsonl` and makes no SI call. Every reply is also saved in `inbox_results/owner_replies/`.
+`/roast` and `/recap` make one model call each and share a cooldown (`OWNER_ROAST_COOLDOWN_S`, default 900 s). `/autopsy` reads `bot_logs/perp_episodes.jsonl` and makes no model call. Every reply is also saved in `inbox_results/owner_replies/`.
 
 Pick a source with `OWNER_COMMANDS` (`.env` or console Settings):
 
@@ -209,7 +209,7 @@ If the wallet holds a Jupiter perps position (or an add) that the bot did not pl
 
 | Answer | What happens |
 |---|---|
-| `/manage sol` or the SI relays `{"action": "owner_position", "id": "...", "decision": "manage"}` | normal TP, SL, trail and exit floor. Exits are alerts; a signal closes. Size and leverage are never changed. |
+| `/manage sol` or the agent relays `{"action": "owner_position", "id": "...", "decision": "manage"}` | normal TP, SL, trail and exit floor. Exits are alerts; a signal closes. Size and leverage are never changed. |
 | `/leave sol` or `"decision": "leave"` | liquidation warning only |
 | no answer within `OWNER_POS_TIMEOUT_MIN` (default 60), or price inside `OWNER_POS_LIQ_EARLY_FRAC` (default 15%) of the entry-to-liquidation distance from liquidation | the bot manages it and alerts |
 
@@ -305,9 +305,9 @@ All offline; none touch the wallet.
 
 ## Tips
 
-- **Do at least one trade with your SI start to finish.** Open, manage, close, then read the lesson `learnings_writer` logs in `learnings/LEARNINGS.md`. Trading alongside your SI is the fastest way it learns, it helps you both find new strategies, and it keeps the system evolving with a market that never stops changing.
+- **Do at least one trade with your agent start to finish.** Open, manage, close, then read the lesson `learnings_writer` logs in `learnings/LEARNINGS.md`. Trading alongside your agent is the fastest way it learns, it helps you both find new strategies, and it keeps the system evolving with a market that never stops changing.
 - **It doesn't have to run 24/7.** Trading sessions are fine: turn it on when you want to trade, off when you're done.
 - **Start small, on a burner.** Small collateral and a lower leverage cap (`PERP_MAX_LEVERAGE`) until you trust the setup, from a fresh burner wallet that holds only what you can lose.
-- **Keep the Telegram chat private.** Alerts and owner commands go to `TELEGRAM_CHAT_ID`; use a private chat only you (and your SI) can read.
+- **Keep the Telegram chat private.** Alerts and owner commands go to `TELEGRAM_CHAT_ID`; use a private chat only you (and your agent) can read.
 - **Read the acks and declines.** Every signal is answered in `bot_logs/perp_signal_acks/acks.jsonl` (`filled` with a tx, `processed`, or `declined`/`failed` with a reason). Fix the reason, don't resend with tweaked numbers.
 - **Don't be afraid to build something better.** If you figure out how to make it twice as good, build it simple. That's the fastest way to keep up with an ever-changing market. Contributions welcome.
